@@ -38,7 +38,7 @@ public class ShooterPIDFTuner extends OpMode {
     }
 
     public void loop() {
-        final double RPM = 3200;
+        final double RPM = 2000;
         telemetry.addLine("b rotates step size");
         telemetry.addLine("a to change which coefficient you are changing");
         telemetry.addLine("dpad up/down to step up/down the coefficient");
