@@ -4,14 +4,14 @@ import com.pedropathing.ivy.Scheduler;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
-import org.firstinspires.ftc.teamcode.util.shooterIntake.AutonShooterIntake;
+import org.firstinspires.ftc.teamcode.util.shooterIntake.AutonShooterIntakeIvy;
 
 @Autonomous
 public class ShootPreload extends LinearOpMode {
-    AutonShooterIntake shooterIntake;
+    AutonShooterIntakeIvy shooterIntake;
     @Override
     public void runOpMode() throws InterruptedException {
-        shooterIntake = new AutonShooterIntake(hardwareMap);
+        shooterIntake = new AutonShooterIntakeIvy(hardwareMap);
         Scheduler.reset();
         waitForStart();
         if (opModeIsActive()) {

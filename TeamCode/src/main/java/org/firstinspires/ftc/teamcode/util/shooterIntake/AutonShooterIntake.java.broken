@@ -6,7 +6,7 @@ import com.pedropathing.ivy.behaviors.ConflictBehavior;
 import com.pedropathing.ivy.behaviors.EndCondition;
 import com.pedropathing.ivy.behaviors.InterruptedBehavior;
 import com.pedropathing.ivy.groups.Groups;
-import com.qualcomm.robotcore.hardware.CRServo;
+import com.pedropathing.util.Timer;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -33,21 +33,19 @@ public class AutonShooterIntake {
     private final double GATE_OPEN_POSITION = 0.75;
     private final long PREPARE_TIME = 3000;
     private boolean isPrepared = false;
+    private boolean busy = false;
     private DcMotor intakeMotor;
     private DcMotorEx shooterMotor;
     private Servo gate;
     //private CRServo leftRoller;
     //private CRServo rightRoller;
     private int shootingTime = 0;
-    private long startShootingTime;
-    private long startPrepTime;
+    private Timer shootingTimer;
 
     public AutonShooterIntake(HardwareMap hardwareMap) {
         intakeMotor = hardwareMap.get(DcMotor.class, INTAKE_HARDWARE_MAP);
         shooterMotor = hardwareMap.get(DcMotorEx.class, SHOOTER_HARDWARE_MAP);
         gate = hardwareMap.get(Servo.class, GATE_HARDWARE_MAP);
-        /*leftRoller = hardwareMap.get(CRServo.class, ROLLER_LEFT_HARDWARE_MAP);
-        rightRoller = hardwareMap.get(CRServo.class, ROLLER_RIGHT_HARDWARE_MAP);*/
 
         shooterMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         shooterMotor.setDirection(DcMotorSimple.Direction.REVERSE);
@@ -55,31 +53,16 @@ public class AutonShooterIntake {
 
         intakeMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         gate.setPosition(GATE_CLOSED_POSITION);
-
-        /*leftRoller.setPower(0);
-        rightRoller.setPower(0);
-        leftRoller.setDirection(DcMotorSimple.Direction.REVERSE);*/
     }
 
-    public Command prepareShooting() {
-        Command command = Command.build()
-                .setStart(new PrepareShooting())
-                .setExecute(() -> {})
-                .setDone(new DonePrepareShooting())
-                .setEnd(new StopPrepareShooting())
-                .requiring(this)
-                .setInterruptedBehavior(InterruptedBehavior.END)
-                .setBlockedBehavior(BlockedBehavior.QUEUE)
-                .setConflictBehavior(ConflictBehavior.QUEUE)
-                .setPriority(0);
-        return command;
+    public void prepareShooting() {
+        shooterMotor.setVelocity(SHOOTER_SHOOT_VELOCITY);
+        shootingTimer.resetTimer();
+        busy = true;
     }
 
-    private class PrepareShooting implements Runnable {
-        public void run() {
-            shooterMotor.setVelocity(SHOOTER_SHOOT_VELOCITY);
-            startPrepTime = System.currentTimeMillis();
-        }
+    public void beginShooting(int time) {
+        shootingTime = time;
     }
 
     private class DonePrepareShooting implements BooleanSupplier {
@@ -174,6 +157,18 @@ public class AutonShooterIntake {
             intakeMotor.setPower(0);
             /*leftRoller.setPower(0);
             rightRoller.setPower(0);*/
+        }
+    }
+
+    public boolean isBusy() {
+        return busy;
+    }
+
+    public void update() {
+        if (busy) {
+            if (!isPrepared && shootingTimer.getElapsedTime() >= PREPARE_TIME) {
+                isPrepared = true;
+            }
         }
     }
 }

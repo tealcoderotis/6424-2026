@@ -7,6 +7,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
+@Deprecated(forRemoval = true)
 public class TeleopShooterIntake
 {
     private final String INTAKE_HARDWARE_MAP = "intake";

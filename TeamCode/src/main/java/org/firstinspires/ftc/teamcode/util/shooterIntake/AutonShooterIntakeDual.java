@@ -16,6 +16,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
+@Deprecated(forRemoval=true)
 public class AutonShooterIntakeDual {
     private final String INTAKE_HARDWARE_MAP = "intake";
     private final String SHOOTER_HARDWARE_MAP = "shooter";

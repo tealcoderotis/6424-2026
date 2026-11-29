@@ -7,6 +7,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 
+@Deprecated(forRemoval = true)
 public class ManipulateFunctionsDual {
     private DcMotorEx shooterMotor = null;
     private DcMotorEx shooterMotorSecondary = null;

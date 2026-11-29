@@ -15,7 +15,7 @@ import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 import org.firstinspires.ftc.teamcode.util.UtilCommands;
 import org.firstinspires.ftc.teamcode.util.globals.Alliance;
 import org.firstinspires.ftc.teamcode.util.globals.Globals;
-import org.firstinspires.ftc.teamcode.util.shooterIntake.AutonShooterIntake;
+import org.firstinspires.ftc.teamcode.util.shooterIntake.AutonShooterIntakeIvy;
 
 @Autonomous(name="Intake from Garden and Park")
 public class IntakeGarden extends LinearOpMode {
@@ -110,11 +110,11 @@ public class IntakeGarden extends LinearOpMode {
     }
     private Alliance alliance = Alliance.UNKNOWN;
     private Pathing paths = new Pathing();
-    private AutonShooterIntake shooterIntake;
+    private AutonShooterIntakeIvy shooterIntake;
     @Override
     public void runOpMode() throws InterruptedException {
         Scheduler.reset();
-        shooterIntake = new AutonShooterIntake(hardwareMap);
+        shooterIntake = new AutonShooterIntakeIvy(hardwareMap);
         Globals.follower = Constants.create(hardwareMap);
 
         while (opModeInInit()) {
