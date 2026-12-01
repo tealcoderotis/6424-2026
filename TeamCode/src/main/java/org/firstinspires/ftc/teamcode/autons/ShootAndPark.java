@@ -10,7 +10,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 import org.firstinspires.ftc.teamcode.util.globals.Alliance;
 import org.firstinspires.ftc.teamcode.util.globals.Globals;
-import org.firstinspires.ftc.teamcode.util.shooterIntake.AutonShooterIntakeIvy;
+import org.firstinspires.ftc.teamcode.util.shooterIntake.AutonShooterIntake;
 
 @Autonomous(name="Shoot and Park (upward hive)")
 public class ShootAndPark extends LinearOpMode {
@@ -53,12 +53,12 @@ public class ShootAndPark extends LinearOpMode {
     }
     private Alliance alliance = Alliance.UNKNOWN;
     private Pathing paths = new Pathing();
-    private AutonShooterIntakeIvy shooterIntake;
+    private AutonShooterIntake shooterIntake;
     private int state = 0;
     @Override
     public void runOpMode() throws InterruptedException {
         //Scheduler.reset();
-        shooterIntake = new AutonShooterIntakeIvy(hardwareMap);
+        shooterIntake = new AutonShooterIntake(hardwareMap);
         Globals.follower = Constants.create(hardwareMap);
 
         while (opModeInInit()) {
@@ -88,17 +88,62 @@ public class ShootAndPark extends LinearOpMode {
                 }
                 Scheduler.schedule(routine);*/
                 while (opModeIsActive()) {
-                    Globals.follower.update();
                     if (alliance == Alliance.RED) {
                         switch (state) {
                             case 0:
                                 Globals.follower.followPath(paths.path1Red());
+                                shooterIntake.prepareShooting();
+                                state = 1;
+                                break;
+                            case 1:
+                                if (!Globals.follower.isBusy()) {
+                                    shooterIntake.beginShooting(3000);
+                                    state = 2;
+                                }
+                                break;
+                            case 2:
+                                if (!shooterIntake.isBusy()) {
+                                    Globals.follower.followPath(paths.path2Red());
+                                    state = 3;
+                                }
+                                break;
+                            case 3:
+                                if (!Globals.follower.isBusy()) {
+                                    state = 4;
+                                }
+                                break;
+                        }
+                    }
+                    else {
+                        switch (state) {
+                            case 0:
+                                Globals.follower.followPath(paths.path1Blue());
+                                shooterIntake.prepareShooting();
+                                state = 1;
+                                break;
+                            case 1:
+                                if (!Globals.follower.isBusy()) {
+                                    shooterIntake.beginShooting(3000);
+                                    state = 2;
+                                }
+                                break;
+                            case 2:
+                                if (!shooterIntake.isBusy()) {
+                                    Globals.follower.followPath(paths.path2Blue());
+                                    state = 3;
+                                }
+                                break;
+                            case 3:
+                                if (!Globals.follower.isBusy()) {
+                                    state = 4;
+                                }
                                 break;
                         }
                     }
                     //Scheduler.execute();
-                    telemetry.addData("State", state);
                     Globals.writePose(telemetry);
+                    telemetry.addData("State", state);
+                    Globals.follower.update();
                 }
                 Globals.alliance = this.alliance;
             }

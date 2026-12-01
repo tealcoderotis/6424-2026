@@ -1,10 +1,11 @@
+//Flawed auto that does not take into account hive tip
+
 package org.firstinspires.ftc.teamcode.autons;
 
 import com.pedropathing.geometry.BezierCurve;
 import com.pedropathing.geometry.BezierLine;
 import com.pedropathing.geometry.Pose;
 import com.pedropathing.ivy.Command;
-import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.ivy.groups.Groups;
 import com.pedropathing.ivy.pedro.PedroCommands;
 import com.pedropathing.paths.Path;
@@ -15,7 +16,7 @@ import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 import org.firstinspires.ftc.teamcode.util.UtilCommands;
 import org.firstinspires.ftc.teamcode.util.globals.Alliance;
 import org.firstinspires.ftc.teamcode.util.globals.Globals;
-import org.firstinspires.ftc.teamcode.util.shooterIntake.AutonShooterIntakeIvy;
+import org.firstinspires.ftc.teamcode.util.shooterIntake.AutonShooterIntake;
 
 @Autonomous(name="Intake from Garden and Park")
 public class IntakeGarden extends LinearOpMode {
@@ -110,11 +111,12 @@ public class IntakeGarden extends LinearOpMode {
     }
     private Alliance alliance = Alliance.UNKNOWN;
     private Pathing paths = new Pathing();
-    private AutonShooterIntakeIvy shooterIntake;
+    private AutonShooterIntake shooterIntake;
+    int state = 0;
     @Override
     public void runOpMode() throws InterruptedException {
-        Scheduler.reset();
-        shooterIntake = new AutonShooterIntakeIvy(hardwareMap);
+        //Scheduler.reset();
+        shooterIntake = new AutonShooterIntake(hardwareMap);
         Globals.follower = Constants.create(hardwareMap);
 
         while (opModeInInit()) {
@@ -131,7 +133,7 @@ public class IntakeGarden extends LinearOpMode {
         }
         if (opModeIsActive()) {
             if (alliance != Alliance.UNKNOWN) {
-                Command routine;
+                /*Command routine;
                 if (alliance == Alliance.RED) {
                     routine = Groups.sequential(Groups.parallel(PedroCommands.follow(Globals.follower, paths.shootRed()), shooterIntake.prepareShooting()));
                     routine.then(shooterIntake.shoot(3000));
@@ -150,11 +152,12 @@ public class IntakeGarden extends LinearOpMode {
                     routine.then(shooterIntake.shoot(3000));
                     routine.then(PedroCommands.follow(Globals.follower, paths.parkBlue()));
                 }
-                Scheduler.schedule(routine);
+                Scheduler.schedule(routine);*/
                 while (opModeIsActive()) {
-                    Globals.follower.update();
-                    Scheduler.execute();
+                    //Scheduler.execute();
                     Globals.writePose(telemetry);
+                    telemetry.addData("State", state);
+                    Globals.follower.update();
                 }
                 Globals.alliance = this.alliance;
             }

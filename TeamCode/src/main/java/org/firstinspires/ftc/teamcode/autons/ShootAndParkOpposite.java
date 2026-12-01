@@ -4,10 +4,10 @@ import com.pedropathing.geometry.BezierCurve;
 import com.pedropathing.geometry.BezierLine;
 import com.pedropathing.geometry.Pose;
 import com.pedropathing.ivy.Command;
-import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.ivy.groups.Groups;
 import com.pedropathing.ivy.pedro.PedroCommands;
 import com.pedropathing.paths.Path;
+import com.pedropathing.util.Timer;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
@@ -15,7 +15,7 @@ import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 import org.firstinspires.ftc.teamcode.util.UtilCommands;
 import org.firstinspires.ftc.teamcode.util.globals.Alliance;
 import org.firstinspires.ftc.teamcode.util.globals.Globals;
-import org.firstinspires.ftc.teamcode.util.shooterIntake.AutonShooterIntakeIvy;
+import org.firstinspires.ftc.teamcode.util.shooterIntake.AutonShooterIntake;
 
 @Autonomous(name="Shoot and Park (downward hive)")
 public class ShootAndParkOpposite extends LinearOpMode {
@@ -60,11 +60,13 @@ public class ShootAndParkOpposite extends LinearOpMode {
     }
     private Alliance alliance = Alliance.UNKNOWN;
     private Pathing paths = new Pathing();
-    private AutonShooterIntakeIvy shooterIntake;
+    private AutonShooterIntake shooterIntake;
+    private int state = 0;
+    private Timer waitTimer = new Timer();
     @Override
     public void runOpMode() throws InterruptedException {
-        Scheduler.reset();
-        shooterIntake = new AutonShooterIntakeIvy(hardwareMap);
+        //Scheduler.reset();
+        shooterIntake = new AutonShooterIntake(hardwareMap);
         Globals.follower = Constants.create(hardwareMap);
 
         while (opModeInInit()) {
@@ -81,7 +83,7 @@ public class ShootAndParkOpposite extends LinearOpMode {
         }
         if (opModeIsActive()) {
             if (alliance != Alliance.UNKNOWN) {
-                Command routine;
+                /*Command routine;
                 if (alliance == Alliance.RED) {
                     routine = Groups.sequential(new UtilCommands().waitDuration(15000));
                     routine.then(Groups.parallel(PedroCommands.follow(Globals.follower, paths.shootRed()), shooterIntake.prepareShooting()));
@@ -94,11 +96,76 @@ public class ShootAndParkOpposite extends LinearOpMode {
                     routine.then(shooterIntake.shoot(3000));
                     routine.then(PedroCommands.follow(Globals.follower, paths.parkBlue()));
                 }
-                Scheduler.schedule(routine);
+                Scheduler.schedule(routine);*/
                 while (opModeIsActive()) {
-                    Globals.follower.update();
-                    Scheduler.execute();
+                    if (alliance == Alliance.RED) {
+                        switch (state) {
+                            case 0:
+                                waitTimer.resetTimer();
+                                state = 1;
+                                break;
+                            case 1:
+                                if (waitTimer.getElapsedTime() >= 15000) {
+                                    Globals.follower.followPath(paths.shootRed());
+                                    shooterIntake.prepareShooting();
+                                    state = 2;
+                                }
+                                break;
+                            case 2:
+                                if (!Globals.follower.isBusy()) {
+                                    shooterIntake.beginShooting(3000);
+                                    state = 3;
+                                }
+                                break;
+                            case 3:
+                                if (!shooterIntake.isBusy()) {
+                                    Globals.follower.followPath(paths.parkRed());
+                                    state = 4;
+                                }
+                                break;
+                            case 4:
+                                if (!Globals.follower.isBusy()) {
+                                    state = 5;
+                                }
+                                break;
+                        }
+                    }
+                    else {
+                        switch (state) {
+                            case 0:
+                                waitTimer.resetTimer();
+                                state = 1;
+                                break;
+                            case 1:
+                                if (waitTimer.getElapsedTime() >= 15000) {
+                                    Globals.follower.followPath(paths.shootBlue());
+                                    shooterIntake.prepareShooting();
+                                    state = 2;
+                                }
+                                break;
+                            case 2:
+                                if (!Globals.follower.isBusy()) {
+                                    shooterIntake.beginShooting(3000);
+                                    state = 3;
+                                }
+                                break;
+                            case 3:
+                                if (!shooterIntake.isBusy()) {
+                                    Globals.follower.followPath(paths.parkBlue());
+                                    state = 4;
+                                }
+                                break;
+                            case 4:
+                                if (!Globals.follower.isBusy()) {
+                                    state = 5;
+                                }
+                                break;
+                        }
+                    }
+                    //Scheduler.execute();
                     Globals.writePose(telemetry);
+                    telemetry.addData("State", state);
+                    Globals.follower.update();
                 }
                 Globals.alliance = this.alliance;
             }
